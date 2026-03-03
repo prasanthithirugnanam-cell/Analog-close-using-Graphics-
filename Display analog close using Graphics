@@ -1,0 +1,66 @@
+import java.applet.Applet;
+import java.awt.*;
+import java.util.Calendar;
+
+public class AnalogClock extends Applet implements Runnable {
+
+    Thread t;
+
+    public void init() {
+        t = new Thread(this);
+        t.start();
+    }
+
+    public void run() {
+        while (true) {
+            repaint();
+            try {
+                Thread.sleep(1000); // update every second
+            } catch (InterruptedException e) { }
+        }
+    }
+
+    public void paint(Graphics g) {
+
+        int width = getWidth();
+        int height = getHeight();
+
+        int centerX = width / 2;
+        int centerY = height / 2;
+
+        int radius = 100;
+
+        // Draw clock circle
+        g.drawOval(centerX - radius, centerY - radius, 2 * radius, 2 * radius);
+
+        // Get current time
+        Calendar cal = Calendar.getInstance();
+
+        int seconds = cal.get(Calendar.SECOND);
+        int minutes = cal.get(Calendar.MINUTE);
+        int hours = cal.get(Calendar.HOUR);
+
+        // Calculate angles
+        double secondAngle = Math.toRadians(seconds * 6 - 90);
+        double minuteAngle = Math.toRadians(minutes * 6 - 90);
+        double hourAngle = Math.toRadians((hours * 30 + minutes * 0.5) - 90);
+
+        // Second hand
+        int secX = centerX + (int)(radius * 0.9 * Math.cos(secondAngle));
+        int secY = centerY + (int)(radius * 0.9 * Math.sin(secondAngle));
+        g.setColor(Color.red);
+        g.drawLine(centerX, centerY, secX, secY);
+
+        // Minute hand
+        int minX = centerX + (int)(radius * 0.7 * Math.cos(minuteAngle));
+        int minY = centerY + (int)(radius * 0.7 * Math.sin(minuteAngle));
+        g.setColor(Color.blue);
+        g.drawLine(centerX, centerY, minX, minY);
+
+        // Hour hand
+        int hrX = centerX + (int)(radius * 0.5 * Math.cos(hourAngle));
+        int hrY = centerY + (int)(radius * 0.5 * Math.sin(hourAngle));
+        g.setColor(Color.black);
+        g.drawLine(centerX, centerY, hrX, hrY);
+    }
+}
